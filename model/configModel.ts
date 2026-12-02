@@ -11,6 +11,9 @@ export interface IGlobalConfig extends Document {
   feeOldBatch: number;
   feeNewBatch: number;
   maxRegistrations: number;
+  registrationOpen: boolean;
+  offlineRegistrationOpen: boolean;
+  offlineRegistrationInfo: string;
   bkashAccounts: any[];
   nagadAccounts: any[];
   rocketAccounts: any[];
@@ -42,6 +45,9 @@ const globalConfigSchema = new Schema<IGlobalConfig>({
   feeOldBatch: { type: Number, default: 1500 },
   feeNewBatch: { type: Number, default: 1000 },
   maxRegistrations: { type: Number, default: 8000 },
+  registrationOpen: { type: Boolean, default: true },
+  offlineRegistrationOpen: { type: Boolean, default: true },
+  offlineRegistrationInfo: { type: String, default: 'ত্রিশাল সরকারি নজরুল একাডেমি অ্যালামনাই বুথ / নির্ধারিত প্রতিনিধির মাধ্যমে সরাসরি অফলাইনে নিবন্ধন সম্পন্ন করতে পারবেন।' },
   bkashAccounts: { type: [], default: [] },
   nagadAccounts: { type: [], default: [] },
   rocketAccounts: { type: [], default: [] },

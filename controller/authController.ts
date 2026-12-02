@@ -22,6 +22,16 @@ export const failedLoginAttempts: Record<string, FailedLoginTracker> = {};
 
 export const sendVerification = async (req: Request, res: Response) => {
   try {
+    const config = await GlobalConfig.findOne();
+    if (config && config.registrationOpen === false) {
+      return res.status(403).json({
+        success: false,
+        message: config.offlineRegistrationOpen
+          ? 'অনলাইন নিবন্ধন বর্তমানে বন্ধ রয়েছে। অনুগ্রহ করে অফলাইনে নিবন্ধন সম্পন্ন করুন।'
+          : 'নিবন্ধন কার্যক্রম বর্তমানে বন্ধ রয়েছে।'
+      });
+    }
+
     const { email } = req.body;
     if (!email || !email.includes('@')) return res.status(400).json({ success: false, message: 'সঠিক ইমেইল দিন' });
     const normalizedEmail = email.toLowerCase().trim();
@@ -237,6 +247,16 @@ export const register = async (req: Request, res: Response) => {
       return res.status(400).json({ success: false, message: 'অবৈধ অনুরোধ সনাক্ত হয়েছে।' });
     }
 
+    const config = await GlobalConfig.findOne() || await GlobalConfig.create({});
+    if (config.registrationOpen === false) {
+      return res.status(403).json({
+        success: false,
+        message: config.offlineRegistrationOpen
+          ? 'অনলাইন নিবন্ধন বর্তমানে বন্ধ রয়েছে। তবে অফলাইন নিবন্ধন চলমান রয়েছে।'
+          : 'নিবন্ধন কার্যক্রম বর্তমানে বন্ধ রয়েছে।'
+      });
+    }
+
     if (!email || !password || !name) return res.status(400).json({ success: false, message: 'ইমেইল, পাসওয়ার্ড, নাম আবশ্যক' });
 
     const normalizedEmail = email.toLowerCase().trim();
@@ -313,7 +333,6 @@ export const register = async (req: Request, res: Response) => {
       }
     }
 
-    const config = await GlobalConfig.findOne() || await GlobalConfig.create({});
     const stats = await Stats.findOne() || await Stats.create({});
     
     if (stats.registeredStudents >= (config.maxRegistrations || 8000)) {
